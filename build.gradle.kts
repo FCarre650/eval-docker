@@ -40,3 +40,8 @@ kotlin {
 tasks.withType<Test> {
     useJUnitPlatform()
 }
+
+tasks.bootJar {
+    archiveFileName.set("torServer.jar")
+    destinationDirectory.set(file("$rootDir")) //pour le mettre à la racine
+}

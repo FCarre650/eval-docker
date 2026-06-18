@@ -11,6 +11,12 @@ class TorService {
     @Value($$"${server.port:8080}")
     private lateinit var currentPort: String
 
+    @Value("\${next.instance.host:localhost}")
+    private lateinit var nextHost: String
+
+    @Value("\${next.instance.port:8081}")
+    private lateinit var nextPort: String
+
     private val restClient = RestClient.create()
 
     fun processChain(url: String, instances: Int): String {
@@ -19,6 +25,7 @@ class TorService {
 
         // CAS 1 : C'est la fin de la chaîne
         if (instances <= 0) {
+            println("-> Fin de chaîne, j'appelle : $url")
             return restClient.get()
                 .uri(url)
                 .retrieve()
@@ -27,13 +34,11 @@ class TorService {
 
         // CAS 2 : Il reste des sauts, on passe à l'instance suivante
         else {
-            val nextPort = currentPort.toInt() + 1
             val nextInstances = instances - 1
 
-            println("-> Je passe le relais à l'instance sur le port $nextPort...")
-
             // On construit l'URL exacte qui pointe vers la PROCHAINE API
-            val nextUrl = "http://localhost:$nextPort/api/tor?url=$url&instances=$nextInstances"
+            val nextUrl = "http://$nextHost:$nextPort/api/tor?url=$url&instances=$nextInstances"
+            println("-> Je passe le relais à $nextHost:$nextPort")
 
             return restClient.get()
                 .uri(nextUrl)
