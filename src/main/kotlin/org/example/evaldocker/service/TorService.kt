@@ -16,6 +16,7 @@ class TorService {
 
     @Value("\${next.instance.port:8081}")
     private lateinit var nextPort: String
+    private val networkPort = listOf(8080, 8081, 8082, 8083)
 
     private val restClient = RestClient.create()
 
@@ -34,10 +35,12 @@ class TorService {
 
         // CAS 2 : Il reste des sauts, on passe à l'instance suivante
         else {
-            val nextInstances = instances - 1
+            val availableNextPorts = networkPort.filter { it.toString() != currentPort }
+            val nextPort = availableNextPorts.random()
 
+            val nextHop = instances - 1
             // On construit l'URL exacte qui pointe vers la PROCHAINE API
-            val nextUrl = "http://$nextHost:$nextPort/api/tor?url=$url&instances=$nextInstances"
+            val nextUrl = "http://$nextHost:$nextPort/api/tor?url=$url&instances=$nextHop"
             println("-> Je passe le relais à $nextHost:$nextPort")
 
             return restClient.get()
